@@ -25,6 +25,15 @@ RSpec.describe Folio::MhldUtils do
       end
     end
 
+    context 'when chronology does not yield a year' do
+      let(:target) { { 'chronology' => 'Aug 2026' } }
+      let(:options) { [{ 'chronology' => '4Th_Trimestre 2018)' }, target] }
+
+      it 'selects the target' do
+        expect(latest).to include(target)
+      end
+    end
+
     context 'when chronology has a YYYY/YYYY' do
       let(:target) { { 'chronology' => '2020/2021' } }
       let(:options) { [{ 'chronology' => '2016/2017' }, target, { 'chronology' => '2018/2019' }] }
