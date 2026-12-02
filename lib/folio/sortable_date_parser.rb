@@ -25,9 +25,13 @@ module Folio
     end
 
     def self.parse_date(date_str)
-      parsed_date = Date.parse(date_str) # handles MON YYYY
+      parsed_date_elements = Date._parse(date_str) # handles MON YYYY
+
+      return unless parsed_date_elements[:year]&.between?(1800, 2040)
+
       # If correct, the string after parsing should be YYYY-MM-DD
       # This regex will match a year 2024 but not 202424
+      parsed_date = Date.parse(date_str)
       parsed_date if parsed_date.to_s.include?('-') && EXACT_YEAR_REGEX.match(parsed_date.to_s.split('-')[0])
     rescue Date::Error
       nil
