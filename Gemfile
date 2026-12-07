@@ -22,7 +22,8 @@ gem 'http'
 gem 'i18n'
 gem 'iso-639'
 gem 'parallel'
-gem 'pg', platform: :mri
+# pg 1.7.1's x86_64-linux binary requires GLIBC_2.33, which the indexer hosts lack.
+gem 'pg', '1.7.0', platform: :mri
 gem 'rake'
 gem 'retriable'
 gem 'roman_numerals', '~> 1.0'
