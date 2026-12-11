@@ -104,7 +104,7 @@ class PurlRecord
   delegate :catkey, to: :public_cocina, allow_nil: true
   delegate :label, to: :public_cocina, allow_nil: true
 
-  delegate :collection?, :content_type, :files, :filesets, :cocina_doc, :world_access?,
+  delegate :collection?, :content_type, :files, :filesets,
            :modified_time, :created_time, :searchworks_url, :iiif_manifest_url,
            :virtual_object?, :preferred_citation, :license, to: :public_cocina
 
