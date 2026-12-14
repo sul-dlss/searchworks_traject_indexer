@@ -156,6 +156,44 @@ RSpec.describe 'Browse nearby' do
     it { is_expected.to include(hash_including('lopped_callnumber' => 'QE538.8 .N36', 'callnumber' => 'QE538.8 .N36 1978-1980')) }
   end
 
+  context 'with LC call numbers that have a date but no cutter' do
+    let(:index_items) do
+      [
+        build(:lc_holding, barcode: 'lc1', call_number: 'KFU25.2 1852'),
+        build(:lc_holding, barcode: 'lc2', call_number: 'BL1124.53 1935'),
+        build(:lc_holding, barcode: 'lc3', call_number: 'HA4611.5 2000A')
+      ]
+    end
+
+    before do
+      allow(folio_record).to receive(:index_items).and_return(index_items)
+    end
+
+    it 'treats them as LC call numbers' do
+      expect(result).to contain_exactly(
+        hash_including('lopped_callnumber' => 'KFU25.2 1852', 'scheme' => 'LC'),
+        hash_including('lopped_callnumber' => 'BL1124.53 1935', 'scheme' => 'LC'),
+        hash_including('lopped_callnumber' => 'HA4611.5 2000A', 'scheme' => 'LC')
+      )
+    end
+  end
+
+  context 'with LC-typed call numbers that have neither a cutter nor a date' do
+    let(:index_items) do
+      [
+        build(:lc_holding, barcode: 'lc1', call_number: 'KF35'),
+        build(:lc_holding, barcode: 'lc2', call_number: 'SC0562'),
+        build(:lc_holding, barcode: 'lc3', call_number: 'M1621 .H')
+      ]
+    end
+
+    before do
+      allow(folio_record).to receive(:index_items).and_return(index_items)
+    end
+
+    it { is_expected.to be_blank }
+  end
+
   context 'with some CalDoc call numbers of a series' do
     before do
       allow(folio_record).to receive(:index_items).and_return(index_items)

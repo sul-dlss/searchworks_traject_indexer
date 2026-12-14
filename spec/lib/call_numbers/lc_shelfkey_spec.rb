@@ -48,5 +48,26 @@ RSpec.describe CallNumbers::LcShelfkey do
         ]
       )
     end
+
+    it 'sorts dates without a cutter properly' do
+      call_number_strings = [
+        'BM499 1997', 'BM499 1997 F', 'BM499 1997A', 'BM499 1997b',
+        'BM499 1998', 'BM499 .A3', 'BM499 .A3 1997'
+      ].shuffle
+
+      sorted_call_numbers = call_number_strings.map { |x| described_class.new(x) }.sort_by(&:forward).map(&:base_call_number)
+
+      expect(sorted_call_numbers).to eq(
+        [
+          'BM499 1997',
+          'BM499 1997 F',
+          'BM499 1997A',
+          'BM499 1997b',
+          'BM499 1998',
+          'BM499 .A3',
+          'BM499 .A3 1997'
+        ]
+      )
+    end
   end
 end
