@@ -4,7 +4,8 @@ module Indexer
   class CallNumber
     VALID_CALDOC_REGEX = /^.*CALIF\s+[A-Z]\s*\d{3,4}/
     VALID_DEWEY_REGEX = /^\d{1,3}(\.\d+)? *\.? *[A-Z]\d{1,3} *[A-Z]*+.*/
-    VALID_LC_REGEX = /(^[A-Z&&[^IOWXY]]{1}[A-Z]{0,2} *\d+(\.\d*)?( +([\da-z]\w*)|([A-Z]\D+\w*))?) *\.?[A-Z]\d+.*/
+    # The second alternative allows a date (with an optional work letter) in place of a cutter, e.g. KFU25.2 1852
+    VALID_LC_REGEX = /(^[A-Z&&[^IOWXY]]{1}[A-Z]{0,2} *\d+(\.\d*)?( +([\da-z]\w*)|([A-Z]\D+\w*))?) *\.?[A-Z]\d+.*|^[A-Z&&[^IOWXY]][A-Z]{0,2} *\d+(\.\d+)? +\d{4}[A-Za-z]?\b/
     VALID_UNDOC_REGEX = %r{^(?:[A-Z]{0,10}/\s*.+|ICAO\s*[A-Z]+.*)$}
     TEMP_CALLNUM_PREFIX = 'XX('
     SKIPPED_CALL_NUMS = ['NO CALL NUMBER'].freeze
