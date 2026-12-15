@@ -5,11 +5,10 @@ require 'spec_helper'
 RSpec.describe PurlRecord do
   subject(:record) { described_class.new(druid) }
 
-  context 'with an object without public_xml or public_cocina' do
+  context 'with an object without public cocina' do
     let(:druid) { 'missing' }
 
     before do
-      stub_request(:get, "https://purl.stanford.edu/#{druid}.xml").to_return(status: 404)
       stub_request(:get, "https://purl.stanford.edu/#{druid}.json").to_return(status: 404)
     end
 
