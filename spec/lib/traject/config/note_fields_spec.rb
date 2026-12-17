@@ -415,6 +415,41 @@ RSpec.describe 'Folio config' do
         end
       end
 
+      context 'with a numbered label that is not a chapter' do
+        let(:record) do
+          MARC::Record.new.tap do |r|
+            r.append(
+              MARC::DataField.new(
+                '505', '0', ' ',
+                MARC::Subfield.new('a', 'Series 2: Song xue fan ben chu ban wu. Box 1-5.')
+              )
+            )
+          end
+        end
+
+        it 'does not split the number from the label' do
+          expect(result_field.first[:fields].first).to eq ['Series 2: Song xue fan ben chu ban wu. Box 1-5.']
+        end
+      end
+
+      context 'with a mix of -- delimiters with and without a preceding whitespace character' do
+        let(:record) do
+          MARC::Record.new.tap do |r|
+            r.append(
+              MARC::DataField.new(
+                '505', '0', ' ',
+                MARC::Subfield.new('a', 'Series 1. Box 1-20. 私家诉讼记录 -- Series 1. Box 21-22. 民间纠纷调解文件-- Series 1. Box 23-27. 法庭文件等')
+              )
+            )
+          end
+        end
+
+        it 'splits on every delimiter' do
+          expect(result_field.first[:fields].first).to eq ['Series 1. Box 1-20. 私家诉讼记录', 'Series 1. Box 21-22. 民间纠纷调解文件',
+                                                           'Series 1. Box 23-27. 法庭文件等']
+        end
+      end
+
       context 'with double-digit chapter numbers' do
         let(:record) do
           MARC::Record.new.tap do |r|

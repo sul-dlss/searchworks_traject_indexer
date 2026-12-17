@@ -394,21 +394,31 @@ module Traject
 
     def split_toc_chapters(value)
       formatted_chapter_regexes = [
-        /[^\S]--[^\S]/, # this is the normal, expected MARC delimiter
+        /\s*--\s/, # this is the normal, expected MARC delimiter (sometimes missing the leading whitespace)
         /      /, # but a bunch of eResources like to use whitespace
-        /--[^\S]/, # or omit the leading whitespace
         /[^\S]\.-[^\S]/, # or a .-
         /(?=(?:Chapter|Section|Appendix|Part|v\.) \d+[:.-]?\s+)/i, # and sometimes not even that; here are some common patterns that suggest chapters
-        /(?=(?:Appendix|Section|Chapter) [XVI]+[.-]?)/i,
+        /(?=(?:Appendix|Section|Chapter) [XVI]+[.-]?)/i
+      ]
+      numbered_chapter_regexes = [
         /(?=[^\d](?:\d+[:.-]\s+))/i, # but sometimes it's just a number with something after it
         /(?=(?:\s{2,}\d+\s+))/i # or even just a number with a little extra whitespace in front of it
       ]
       formatted_chapter_regexes.each do |regex|
-        chapters = value.split(regex).filter_map { |w| w.strip unless w.strip.empty? }
+        chapters = split_on(value, regex)
         # if the split found a match and actually split the string, we are done
         return chapters if chapters.length > 1
       end
+      numbered_chapter_regexes.each do |regex|
+        chapters = split_on(value, regex)
+        # a single-word fragment means we've split a number off of its label (e.g. "Series 2: ...")
+        return chapters if chapters.length > 1 && chapters.none? { |chapter| chapter.match?(/\A\S+\z/) }
+      end
       [value]
+    end
+
+    def split_on(value, regex)
+      value.split(regex).filter_map { |w| w.strip unless w.strip.empty? }
     end
   end
 end
