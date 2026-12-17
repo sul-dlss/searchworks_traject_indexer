@@ -84,13 +84,19 @@ module FolioFormatConfig
 
     to_field 'format_hsim',
              all_conditions(
-               marc_subfield_contains?('655', subfield: 'a', value: 'Data sets'),
+               control_field_byte?('006', { byte: 0, value: 'm' }, { byte: 9, value: 'a' }),
                literal('Dataset')
              )
 
     to_field 'format_hsim',
-             all_conditions(
+             condition(
                marc_subfield_contains?('336', subfield: 'a', values: ['computer dataset', 'cartographic dataset']),
+               literal('Dataset')
+             )
+
+    to_field 'format_hsim',
+             condition(
+               marc_subfield_contains?('655', subfield: 'a', values: ['Data sets', 'Text corpora', 'Sound corpora']),
                literal('Dataset')
              )
 

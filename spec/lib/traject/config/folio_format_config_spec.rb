@@ -153,6 +153,47 @@ RSpec.describe 'format_hsim config' do
           expect(result[field]).to eq ['Dataset']
         end
       end
+
+      context 'when 006[0] = m and 006[9] = a' do
+        let(:record) do
+          MARC::Record.new.tap do |r|
+            r.leader = '000000a00000000000000000'
+            r.append(MARC::ControlField.new('006', 'm        a        '))
+          end
+        end
+
+        it 'maps to Dataset' do
+          expect(result[field]).to eq ['Dataset']
+        end
+      end
+
+      context 'when 336a is computer dataset' do
+        let(:record) do
+          MARC::Record.new.tap do |r|
+            r.leader = '000000a00000000000000000'
+            r.append(MARC::DataField.new('336', ' ', ' ', MARC::Subfield.new('a', 'computer dataset')))
+          end
+        end
+
+        it 'maps to Dataset' do
+          expect(result[field]).to eq ['Dataset']
+        end
+      end
+
+      ['Data sets', 'Text corpora', 'Sound corpora'].each do |genre|
+        context "when 655a is #{genre}" do
+          let(:record) do
+            MARC::Record.new.tap do |r|
+              r.leader = '000000a00000000000000000'
+              r.append(MARC::DataField.new('655', ' ', '7', MARC::Subfield.new('a', genre)))
+            end
+          end
+
+          it 'maps to Dataset' do
+            expect(result[field]).to eq ['Dataset']
+          end
+        end
+      end
     end
 
     # TODO: Need to stub FOLIO record/holdings.
